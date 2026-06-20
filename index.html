@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BCMS - 병천중학교 급식 식단표</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-orange: #FF7F32;
+            --primary-blue: #66A3FF;
+            --primary-navy: #1F2D5A;
+            --background-light: #f0f2f5;
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --glass-shadow: rgba(31, 38, 135, 0.08);
+            --alert-red: #ff4d4d;
+            --alert-bg: rgba(255, 77, 77, 0.15);
+            --alert-border: rgba(255, 77, 77, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--background-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        /* Moving Background Gradients (Aurora Effect) */
+        .aurora-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: linear-gradient(135deg, #e0e6ed 0%, #ecefvar 100%);
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.55;
+            animation: moveBlob 20s infinite alternate ease-in-out;
+        }
+
+        .blob-1 {
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(102,163,255,0.4) 0%, rgba(102,163,255,0) 70%);
+            top: -10%;
+            left: -10%;
+        }
+
+        .blob-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255,127,50,0.3) 0%, rgba(255,127,50,0) 70%);
+            bottom: -15%;
+            right: -10%;
+            animation-duration: 25s;
+            animation-delay: -5s;
+        }
+
+        .blob-3 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(31,45,90,0.18) 0%, rgba(31,45,90,0) 70%);
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-duration: 18s;
+            animation-delay: -2s;
+        }
+
+        @keyframes moveBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(80px, -50px) scale(1.15); }
+            100% { transform: translate(-40px, 60px) scale(0.9); }
+        }
+
+        /* Glassmorphism Container */
+        .app-container {
+            width: 100%;
+            max-width: 410px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            box-shadow: 0 20px 40px var(--glass-shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 680px;
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+
+        /* App Header with Logo */
+        header {
+            padding: 30px 24px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .logo-wrapper {
+            position: relative;
+            margin-bottom: 12px;
+            animation: floatLogo 4s infinite ease-in-out;
+        }
+
+        .app-logo {
+            width: 78px;
+            height: auto;
+            filter: drop-shadow(0 8px 16px rgba(31, 45, 90, 0.15));
+        }
+
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        h1 {
+            font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary-navy);
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        h1 span {
+            color: var(--primary-orange);
+        }
+
+        .sub-header {
+            font-size: 11px;
+            font-weight: 500;
+            color: rgba(31, 45, 90, 0.6);
+            margin-top: 3px;
+        }
+
+        /* App Body */
+        .app-body {
+            padding: 20px 20px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex-grow: 1;
+        }
+
+        /* Date Picker Navigator */
+        .date-navigator {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 6px;
+            border-radius: 18px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .nav-btn {
+            border: none;
+            background: #ffffff;
+            color: var(--primary-navy);
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-size: 12px;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+        }
+
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+
+        .date-display {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        #datePicker {
+            border: none;
+            background: transparent;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary-navy);
+            text-align: center;
+            outline: none;
+            cursor: pointer;
+            width: 150px;
+        }
+
+        /* Allergy Filter Accordion & Chips */
+        .allergy-section {
+            background: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .allergy-toggle {
+            width: 100%;
+            padding: 14px 18px;
+            background: transparent;
+            border: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary-navy);
+            outline: none;
+        }
+
+        .allergy-toggle .toggle-icon {
+            font-size: 10px;
+            transition: transform 0.3s ease;
+            color: var(--primary-orange);
+        }
+
+        .allergy-toggle.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .allergy-container {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            padding: 0 16px;
+        }
+
+        .allergy-container.show {
+            max-height: 250px;
+            padding-bottom: 16px;
+            overflow-y: auto;
+        }
+
+        .allergy-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .allergy-chip {
+            display: none;
+        }
+
+        .allergy-label {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--primary-navy);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .allergy-label:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-1px);
+        }
+
+        .allergy-chip:checked + .allergy-label {
+            background: var(--primary-orange);
+            color: #ffffff;
+            border-color: var(--primary-orange);
+            box-shadow: 0 4px 10px rgba(255, 127, 50, 0.3);
+        }
+
+        /* Meal Content Box */
+        .meal-card {
+            flex-grow: 1;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 24px;
+            padding: 22px;
+            min-height: 240px;
+            position: relative;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.4);
+            display: flex;
+            flex-direction: column;
+        }
+
+        #mealContent {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .meal-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .meal-item {
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--primary-navy);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.4s ease forwards;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Allergy Alert Meal Item */
+        .meal-item.allergy-danger {
+            background: var(--alert-bg);
+            border-color: var(--alert-border);
+            color: var(--alert-red);
+            font-weight: 700;
+            animation: pulseAlert 2s infinite alternate ease-in-out, fadeInUp 0.4s ease forwards;
+        }
+
+        @keyframes pulseAlert {
+            0% { box-shadow: 0 0 0 rgba(255, 77, 77, 0); }
+            100% { box-shadow: 0 0 12px rgba(255, 77, 77, 0.25); border-color: rgba(255, 77, 77, 0.5); }
+        }
+
+        .allergy-indicator {
+            background: var(--alert-red);
+            color: white;
+            font-size: 8px;
+            font-weight: 900;
+            padding: 3px 6px;
+            border-radius: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Empty & Error State */
+        .status-message {
+            text-align: center;
+            color: rgba(31, 45, 90, 0.45);
+            font-size: 13.5px;
+            font-weight: 500;
+            padding: 40px 10px;
+        }
+
+        .status-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+            opacity: 0.6;
+        }
+
+        /* Loading Spinner */
+        .loader-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 40px 0;
+        }
+
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid rgba(102, 163, 255, 0.15);
+            border-top-color: var(--primary-blue);
+            border-radius: 50%;
+            animation: spin 1s infinite linear;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Alert Toast at Bottom */
+        .alert-toast {
+            background: rgba(255, 77, 77, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 14px 18px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(255, 77, 77, 0.25);
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            z-index: 10;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+
+        .alert-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+            animation: shakeToast 0.5s ease;
+        }
+
+        @keyframes shakeToast {
+            0%, 100% { transform: translateY(0); }
+            20%, 60% { transform: translateY(-4px); }
+            40%, 80% { transform: translateY(2px); }
+        }
+
+        .alert-toast-icon {
+            font-size: 14px;
+        }
+
+        /* Custom Scrollbar for Allergy Chips */
+        .allergy-container::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .allergy-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .allergy-container::-webkit-scrollbar-thumb {
+            background: rgba(31, 45, 90, 0.15);
+            border-radius: 4px;
+        }
+
+        .allergy-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(31, 45, 90, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Dynamic Aurora Background elements -->
+    <div class="aurora-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Main Glassmorphism Card -->
+    <div class="app-container">
+        <header>
+            <div class="logo-wrapper">
+                <img src="logo.png" alt="BCMS Logo" class="app-logo">
+            </div>
+            <h1>BCMS <span>급식</span></h1>
+            <p class="sub-header">병천중학교 안전 급식 식단표</p>
+        </header>
+
+        <div class="app-body">
+            <!-- Date Navigator -->
+            <div class="date-navigator">
+                <button onclick="changeDate(-1)" class="nav-btn">◀</button>
+                <div class="date-display">
+                    <input type="date" id="datePicker" onchange="fetchMealData()">
+                </div>
+                <button onclick="changeDate(1)" class="nav-btn">▶</button>
+            </div>
+
+            <!-- Allergy Filter chips accordion -->
+            <div class="allergy-section">
+                <button onclick="toggleAllergySection()" id="allergyToggleBtn" class="allergy-toggle">
+                    <span>⚠️ 알러지 유발 물질 체크 (필터링)</span>
+                    <span class="toggle-icon">▼</span>
+                </button>
+                <div id="allergyContainer" class="allergy-container">
+                    <div class="allergy-grid" id="allergyGrid">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Meal Content Display Card -->
+            <div class="meal-card">
+                <div id="mealContent">
+                    <p class="status-message">날짜를 선택하면 식단이 표시됩니다.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Float alert toast -->
+        <div id="alertBox" class="alert-toast">
+            <span class="alert-toast-icon">🚨</span>
+            <span>주의! 선택하신 알러지 성분이 포함된 메뉴가 있습니다.</span>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = "4dcb5299b8ed414dab1a45c026d63a46";
+        let mealData = [];
+
+        // Full NEIS Allergy Info List (1 to 19)
+        const ALLERGY_INFO = [
+            { id: "1", name: "난류(가금류)" },
+            { id: "2", name: "우유" },
+            { id: "3", name: "메밀" },
+            { id: "4", name: "땅콩" },
+            { id: "5", name: "대두" },
+            { id: "6", name: "밀" },
+            { id: "7", name: "고등어" },
+            { id: "8", name: "게" },
+            { id: "9", name: "새우" },
+            { id: "10", name: "돼지고기" },
+            { id: "11", name: "복숭아" },
+            { id: "12", name: "토마토" },
+            { id: "13", name: "아황산류" },
+            { id: "14", name: "호두" },
+            { id: "15", name: "닭고기" },
+            { id: "16", name: "쇠고기" },
+            { id: "17", name: "오징어" },
+            { id: "18", name: "조개류" },
+            { id: "19", name: "잣" }
+        ];
+
+        window.onload = () => {
+            // Set current date
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            document.getElementById('datePicker').value = `${year}-${month}-${day}`;
+            
+            // Build allergy chips grid
+            buildAllergyGrid();
+            
+            // Initial data fetch
+            fetchMealData();
+        };
+
+        function buildAllergyGrid() {
+            const grid = document.getElementById('allergyGrid');
+            grid.innerHTML = ALLERGY_INFO.map(a => `
+                <input type="checkbox" id="allergy_${a.id}" class="allergy-chip" value="${a.id}" onchange="renderMeal()">
+                <label for="allergy_${a.id}" class="allergy-label">${a.name}</label>
+            `).join('');
+        }
+
+        function toggleAllergySection() {
+            const btn = document.getElementById('allergyToggleBtn');
+            const container = document.getElementById('allergyContainer');
+            btn.classList.toggle('active');
+            container.classList.toggle('show');
+        }
+
+        function changeDate(d) {
+            const dateInput = document.getElementById('datePicker');
+            const date = new Date(dateInput.value);
+            date.setDate(date.getDate() + d);
+            
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            dateInput.value = `${year}-${month}-${day}`;
+            
+            fetchMealData();
+        }
+
+        async function fetchMealData() {
+            // Show loader
+            document.getElementById('mealContent').innerHTML = `
+                <div class="loader-container">
+                    <div class="spinner"></div>
+                    <p class="status-message" style="padding:0">식단 정보를 가져오고 있습니다...</p>
+                </div>
+            `;
+            
+            const rawDate = document.getElementById('datePicker').value;
+            if (!rawDate) {
+                document.getElementById('mealContent').innerHTML = `
+                    <div class="status-message">
+                        <div class="status-icon">📅</div>
+                        날짜를 올바르게 선택해 주세요.
+                    </div>
+                `;
+                return;
+            }
+
+            const date = rawDate.replace(/-/g, '');
+            // ATPT_OFCDC_SC_CODE: N10 (충청남도교육청)
+            // SD_SCHUL_CODE: 8151012 (병천중학교)
+            const url = `https://open.neis.go.kr/hub/mealServiceDietInfo?KEY=${API_KEY}&Type=json&ATPT_OFCDC_SC_CODE=N10&SD_SCHUL_CODE=8151012&MLSV_YMD=${date}`;
+            
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                
+                if (data.mealServiceDietInfo) {
+                    const rawMealString = data.mealServiceDietInfo[1].row[0].DDISH_NM;
+                    
+                    // Parse meals and their allergy index numbers
+                    mealData = rawMealString.split('<br/>').map(item => {
+                        // Extract name (remove parentheses containing numbers/periods)
+                        const name = item.replace(/\([^)]*\)/g, '').trim();
+                        
+                        // Extract allergy index list within parentheses (e.g. "1.2.5.10.")
+                        const allergyMatch = item.match(/\(([^)]+)\)/);
+                        const allergies = allergyMatch 
+                            ? allergyMatch[1].split('.').filter(val => val.trim() !== '') 
+                            : [];
+                        
+                        return { name, allergies };
+                    });
+                    
+                    renderMeal();
+                } else {
+                    mealData = [];
+                    document.getElementById('mealContent').innerHTML = `
+                        <div class="status-message">
+                            <div class="status-icon">🍽️</div>
+                            해당 날짜에는 급식 정보가 없습니다.
+                        </div>
+                    `;
+                    document.getElementById('alertBox').classList.remove('show');
+                }
+            } catch (e) { 
+                mealData = [];
+                document.getElementById('mealContent').innerHTML = `
+                    <div class="status-message" style="color:var(--alert-red)">
+                        <div class="status-icon">⚠️</div>
+                        데이터를 불러오는 중 오류가 발생했습니다.
+                    </div>
+                `;
+                document.getElementById('alertBox').classList.remove('show');
+            }
+        }
+
+        function renderMeal() {
+            if (mealData.length === 0) return;
+
+            const checkedAllergies = Array.from(document.querySelectorAll('.allergy-chip:checked')).map(input => input.value);
+            let hasAllergyMatch = false;
+            let html = "<ul class='meal-list'>";
+
+            mealData.forEach((item, index) => {
+                // Check if any of the item's allergy codes match the user's checked allergy list
+                const matches = item.allergies.filter(code => checkedAllergies.includes(code));
+                const isAllergic = matches.length > 0;
+                
+                if (isAllergic) {
+                    hasAllergyMatch = true;
+                }
+
+                // Map allergy codes to names for displaying
+                const matchedNames = matches.map(code => {
+                    const found = ALLERGY_INFO.find(a => a.id === code);
+                    return found ? found.name.split('(')[0] : '';
+                }).filter(Boolean).join(', ');
+
+                const animationDelay = `${index * 0.05}s`;
+
+                html += `
+                    <li class="meal-item ${isAllergic ? 'allergy-danger' : ''}" style="animation-delay: ${animationDelay}">
+                        <span>${item.name}</span>
+                        ${isAllergic ? `<span class="allergy-indicator" title="${matchedNames} 포함">⚠️ ${matchedNames}</span>` : ''}
+                    </li>
+                `;
+            });
+
+            document.getElementById('mealContent').innerHTML = html + "</ul>";
+            
+            // Toggle Toast Alert
+            const alertBox = document.getElementById('alertBox');
+            if (hasAllergyMatch) {
+                alertBox.classList.add('show');
+            } else {
+                alertBox.classList.remove('show');
+            }
+        }
+    </script>
+</body>
+</html>
